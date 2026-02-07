@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana-deploy
+spec:
+  selector:
+    matchLabels:
+      app: grafana-pod
+  template:
+    metadata:
+      labels:
+        app: grafana-pod
+      name: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana-oss
+        readinessProbe:
+          httpGet:
+            path: /robots.txt
+            port: 3000
+        volumeMounts:
+        - name: grafana
+          mountPath: /var/lib/grafana
+      volumes:
+      - name: grafana
+        persistentVolumeClaim:
+          claimName: grafana-pvc
