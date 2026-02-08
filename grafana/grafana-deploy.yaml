@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: grafana-deploy
 spec:
@@ -22,7 +22,11 @@ spec:
         volumeMounts:
         - name: grafana
           mountPath: /var/lib/grafana
-      volumes:
-      - name: grafana
-        persistentVolumeClaim:
-          claimName: grafana-pvc
+  volumeClaimTemplates:
+  - metadata:
+      name: grafana
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi
