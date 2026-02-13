@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: loki-deploy
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: loki-pod
+  template:
+    metadata:
+      labels:
+        app: loki-pod
+      name: loki
+    spec:
+      containers:
+      - name: loki
+        image: grafana/loki
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 3100
+        args:
+          - "--config.file=/etc/loki/config.yaml"
+        volumeMounts:
+        - name: loki
+          mountPath: /var/loki
+        - name: loki-configuration
+          mountPath: /etc/loki/
+      volumes:
+      - name: loki-configuration
+        configMap:
+          defaultMode: 420
+          name: loki-cm
+  volumeClaimTemplates:
+  - metadata:
+      name: loki
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi
