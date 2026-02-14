@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: otelcollector
+  name: otelcollector
+  namespace: monitoring
+spec:
+  ports:
+  - name: 4317-4317
+    port: 4317
+    protocol: TCP
+    targetPort: 4317
+  - name: 4318-4318
+    port: 4318
+    protocol: TCP
+    targetPort: 4318
+  - name: 8889-8889
+    port: 8889
+    protocol: TCP
+    targetPort: 8889
+  selector:
+    app.kubernetes.io/name: opentelemetrycollector
+  type: ClusterIP
+status:
+  loadBalancer: {}
